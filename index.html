@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe Técnico Semanal — Automatización & Desarrollo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #00c2ff;
+    --accent2: #3b82f6;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --text-dim: #94a3b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,194,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,194,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+  }
+
+  /* HEADER */
+  header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .header-left .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-left .label::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  header h1 {
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .header-right .date {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .badge-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 8px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .badge-live::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.5s infinite;
+  }
+
+  /* SECTION */
+  section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  section:nth-child(1) { animation-delay: 0.1s; }
+  section:nth-child(2) { animation-delay: 0.2s; }
+  section:nth-child(3) { animation-delay: 0.3s; }
+  section:nth-child(4) { animation-delay: 0.4s; }
+  section:nth-child(5) { animation-delay: 0.5s; }
+  section:nth-child(6) { animation-delay: 0.6s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes stripes {
+    0% { background-position: 0 0; }
+    100% { background-position: 28px 0; }
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,194,255,0.08);
+    border: 1px solid rgba(0,194,255,0.2);
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover {
+    border-color: rgba(0,194,255,0.3);
+    transform: translateY(-2px);
+  }
+
+  .card:hover::after { opacity: 1; }
+
+  .card-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .card-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    line-height: 1;
+  }
+
+  .card-value.accent { color: var(--accent); }
+  .card-value.green { color: var(--green); }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  .card-highlight {
+    border-color: rgba(0,194,255,0.25);
+    background: linear-gradient(135deg, rgba(0,194,255,0.06), var(--surface));
+  }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    background: var(--surface2);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    padding: 12px 20px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  tbody td {
+    padding: 14px 20px;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+
+  tbody td:first-child { color: var(--text); font-weight: 500; }
+
+  .td-num {
+    font-family: 'Space Mono', monospace;
+    color: var(--text) !important;
+    font-size: 13px !important;
+  }
+
+  .td-highlight {
+    color: var(--accent) !important;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px !important;
+  }
+
+  /* BAR CHART */
+  .bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bar-day {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 48px;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 28px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--accent2), var(--accent));
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: #fff;
+    font-weight: 700;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+    width: 0;
+  }
+
+  /* STATUS BADGES */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .status::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+  }
+
+  .status-done {
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.25);
+    color: var(--green);
+  }
+  .status-done::before { background: var(--green); box-shadow: 0 0 6px var(--green); }
+
+  .status-test {
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.25);
+    color: var(--yellow);
+  }
+  .status-test::before { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+
+  .status-dev {
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.25);
+    color: var(--accent2);
+  }
+  .status-dev::before { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+
+  .status-pending {
+    background: rgba(100,116,139,0.1);
+    border: 1px solid rgba(100,116,139,0.25);
+    color: var(--text-muted);
+  }
+  .status-pending::before { background: var(--text-muted); }
+
+  /* LIVE PROCESSING */
+  .card-processing {
+    border-color: rgba(245,158,11,0.35);
+    background: linear-gradient(135deg, rgba(245,158,11,0.07), var(--surface));
+    position: relative;
+    overflow: hidden;
+  }
+  .card-processing::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--yellow), transparent);
+    opacity: 1;
+  }
+  .card-processing .card-value { color: var(--yellow); }
+  .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: var(--yellow);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+  .live-dot::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 6px var(--yellow);
+    animation: pulse 1s infinite;
+  }
+
+  /* WEEK SEPARATOR in table */
+  .tr-week2 td { background: rgba(0,194,255,0.03); }
+  .tr-processing td { background: rgba(245,158,11,0.04); color: var(--yellow) !important; font-style: italic; }
+  .tr-processing td:first-child { color: var(--yellow) !important; }
+  .tr-grand td { background: rgba(0,194,255,0.06); border-top: 1px solid rgba(0,194,255,0.2) !important; }
+  .td-yellow { color: var(--yellow) !important; font-family: 'Space Mono', monospace; font-weight: 700; font-size: 13px !important; }
+  .week-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 6px 20px 4px !important;
+    background: var(--surface2) !important;
+    border-bottom: 1px solid var(--border);
+  }
+  .info-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+  }
+
+  .info-block p {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.75;
+  }
+
+  .info-block strong { color: var(--text); }
+  .info-block .accent-text { color: var(--accent); font-weight: 600; }
+
+  /* TWO COL */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  /* SYSTEM CARDS */
+  .sys-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+
+  .sys-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .sys-card:hover {
+    border-color: rgba(0,194,255,0.25);
+    transform: translateY(-2px);
+  }
+
+  .sys-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .sys-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .sys-items {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .sys-items li {
+    font-size: 13px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.4;
+  }
+
+  .sys-items li::before {
+    content: '›';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* PROGRESS */
+  .progress-wrap { margin-top: 12px; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--accent2), var(--accent));
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    width: 0;
+  }
+  .progress-fill.green { background: linear-gradient(to right, #059669, var(--green)); }
+  .progress-fill.yellow { background: linear-gradient(to right, #d97706, var(--yellow)); }
+
+  /* NEXT STEPS */
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .step-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .step-item:hover { border-color: rgba(0,194,255,0.25); }
+
+  .step-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: rgba(0,194,255,0.08);
+    border: 1px solid rgba(0,194,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .step-text strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .step-text span {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 8px 0 24px;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 32px 0;
+    border-top: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .two-col { grid-template-columns: 1fr; }
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    header { flex-direction: column; align-items: flex-start; }
+    .header-right { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <div class="label">Informe Técnico Semanal</div>
+      <h1>Automatización &amp; <span>Desarrollo</span></h1>
+    </div>
+    <div class="header-right">
+      <div class="date">Actualizado: 27 de Marzo, 2026</div>
+      <div class="badge-live">ACTIVO</div>
+    </div>
+  </header>
+
+  <!-- 1. BOT SIMAT -->
+  <section>
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Procesamiento de Registros — Bot SIMAT</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="cards-grid" style="margin-bottom:20px">
+      <div class="card">
+        <div class="card-label">Semana 1 (3–7 Mar)</div>
+        <div class="card-value" style="font-size:22px">12,903</div>
+        <div class="card-sub">registros completados</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Semana 2 (10–14 Mar)</div>
+        <div class="card-value" style="font-size:22px">2,200</div>
+        <div class="card-sub">registros completados</div>
+      </div>
+      <div class="card card-highlight">
+        <div class="card-label">Semana 3 — Lote total</div>
+        <div class="card-value accent">18,942</div>
+        <div class="card-sub">arrancó 24 mar</div>
+      </div>
+      <div class="card card-highlight">
+        <div class="card-label">Sem 3 — Ya procesados</div>
+        <div class="card-value green">19,191</div>
+        <div class="card-sub">7,000 + 7,700 + 4,491 hoy</div>
+      </div>
+      <div class="card card-processing">
+        <div class="card-label">Hoy (27 mar)</div>
+        <div class="card-value">12,191</div>
+        <div class="live-dot">7,700 ayer + 4,491 nuevos</div>
+      </div>
+      <div class="card card-highlight">
+        <div class="card-label">DB SIMAT — Total registros</div>
+        <div class="card-value accent">44,719</div>
+        <div class="card-sub">con información extraída</div>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom:16px">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Semana / Detalle</th>
+              <th>Registros</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="3" class="week-label">— Semana 1: 3–7 Mar —</td></tr>
+            <tr><td>Lunes</td><td class="td-num">2,631</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr><td>Martes</td><td class="td-num">3,983</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr><td>Miércoles</td><td class="td-num">4,276</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr><td>Jueves</td><td class="td-num">1,681</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr><td>Viernes</td><td class="td-num">332</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr><td><strong>Subtotal Sem. 1</strong></td><td class="td-highlight">12,903</td><td>—</td></tr>
+            <tr><td colspan="3" class="week-label">— Semana 2: 10–14 Mar —</td></tr>
+            <tr class="tr-week2"><td>Procesados</td><td class="td-num" style="color:var(--green)!important;font-weight:700">2,200</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr><td><strong>Subtotal Sem. 2</strong></td><td class="td-highlight">2,200</td><td>—</td></tr>
+            <tr><td colspan="3" class="week-label">— Semana 3: 24–27 Mar (en curso) —</td></tr>
+            <tr class="tr-week2"><td>Lote total cargado</td><td class="td-num">18,942</td><td><span class="status status-dev">Activo</span></td></tr>
+            <tr class="tr-week2"><td>↳ Procesados (24 mar)</td><td class="td-num" style="color:var(--green)!important;font-weight:700">7,000</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr class="tr-week2"><td>↳ Procesados ayer (26 mar)</td><td class="td-num" style="color:var(--green)!important;font-weight:700">7,700</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr class="tr-week2"><td>↳ Procesados hoy (27 mar)</td><td class="td-num" style="color:var(--green)!important;font-weight:700">4,491</td><td><span class="status status-done">Completado</span></td></tr>
+            <tr class="tr-week2"><td>↳ Total hoy (incl. ayer)</td><td class="td-num" style="color:var(--accent)!important;font-weight:700">12,191</td><td><span class="status status-test">Acumulado</span></td></tr>
+            <tr class="tr-grand"><td><strong>DB SIMAT TOTAL</strong></td><td class="td-highlight" style="font-size:15px!important">44,719</td><td><span class="status status-done">En base de datos</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="bar-chart">
+        <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:4px">SEM 1</div>
+        <div class="bar-row">
+          <span class="bar-day">LUN</span>
+          <div class="bar-track"><div class="bar-fill" data-w="61">2,631</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-day">MAR</span>
+          <div class="bar-track"><div class="bar-fill" data-w="93">3,983</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-day">MIÉ</span>
+          <div class="bar-track"><div class="bar-fill" data-w="100">4,276</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-day">JUE</span>
+          <div class="bar-track"><div class="bar-fill" data-w="39">1,681</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-day">VIE</span>
+          <div class="bar-track"><div class="bar-fill" data-w="8">332</div></div>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.1em;margin:8px 0 4px">SEM 2</div>
+        <div class="bar-row">
+          <span class="bar-day">PROC</span>
+          <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(to right,#059669,#10b981)" data-w="51">2,200</div></div>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.1em;margin:8px 0 4px">SEM 3</div>
+        <div class="bar-row">
+          <span class="bar-day">24 M</span>
+          <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(to right,#059669,#10b981)" data-w="91">7,000 ✓</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-day">26 M</span>
+          <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(to right,#059669,#10b981)" data-w="100">7,700 ✓</div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-day">27 M</span>
+          <div class="bar-track"><div class="bar-fill" style="background:linear-gradient(to right,#059669,#10b981)" data-w="58">4,491 ✓</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. BOT ADRES -->
+  <section>
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Bot ADRES — En Ejecución <span class="live-dot" style="margin-left:10px">CORRIENDO</span></h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="cards-grid" style="margin-bottom:20px">
+      <div class="card card-highlight">
+        <div class="card-label">Total registros a procesar</div>
+        <div class="card-value accent">126,647</div>
+        <div class="card-sub">lote total — arrancó 25 mar</div>
+      </div>
+      <div class="card card-processing">
+        <div class="card-label">Procesados hoy</div>
+        <div class="card-value">300</div>
+        <div class="live-dot">EN CURSO</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Registros en DB ADRES</div>
+        <div class="card-value green">300</div>
+        <div class="card-sub">almacenados en base de datos</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Pendientes</div>
+        <div class="card-value" style="font-size:22px">126,347</div>
+        <div class="card-sub">registros restantes</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Tiempo por registro</div>
+        <div class="card-value" style="font-size:22px">2–2.5</div>
+        <div class="card-sub">minutos (secuencial)</div>
+      </div>
+      <div class="card card-processing">
+        <div class="card-label">Progreso actual</div>
+        <div class="card-value">0.24%</div>
+        <div class="card-sub">300 de 126,647</div>
+      </div>
+    </div>
+
+    <div class="table-wrap" style="margin-bottom:16px">
+      <table>
+        <thead>
+          <tr><th>Escenario</th><th>Min / registro</th><th>Total horas</th><th>Total días</th><th>Fecha estimada de fin</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Optimista</strong></td>
+            <td class="td-num">2 min</td>
+            <td class="td-num">4,221 h</td>
+            <td class="td-num">~176 días</td>
+            <td class="td-highlight">~17 Sep 2026</td>
+          </tr>
+          <tr>
+            <td><strong>Pesimista</strong></td>
+            <td class="td-num">2.5 min</td>
+            <td class="td-num">5,277 h</td>
+            <td class="td-num">~220 días</td>
+            <td class="td-highlight">~01 Nov 2026</td>
+          </tr>
+          <tr class="tr-grand">
+            <td><strong>Promedio estimado</strong></td>
+            <td class="td-num">2.25 min</td>
+            <td class="td-num">4,749 h</td>
+            <td class="td-num">~198 días</td>
+            <td class="td-highlight" style="color:var(--yellow)!important">~09 Oct 2026</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="info-block" style="border-color:rgba(245,158,11,0.2)">
+      <p>
+        ⚠️ <strong>Nota:</strong> El bot ADRES procesa registros de forma <strong>secuencial (uno a uno)</strong>.
+        Con 126.647 registros y un promedio de <span class="accent-text">2 min 15 seg por registro</span>,
+        el tiempo total estimado es <strong>~198 días corriendo 24/7</strong>, con finalización aproximada el
+        <span class="accent-text">9 de octubre de 2026</span>. Se recomienda evaluar
+        <strong>paralelización del proceso</strong> para reducir significativamente estos tiempos.
+      </p>
+    </div>
+  </section>
+
+
+
+  <footer>
+    INFORME TÉCNICO SEMANAL &nbsp;·&nbsp; ÁREA DE AUTOMATIZACIÓN &amp; DESARROLLO &nbsp;·&nbsp; SEMANA MAR 2025
+  </footer>
+</div>
+
+<script>
+  // Animate bars on load
+  window.addEventListener('load', () => {
+    // Bar chart
+    document.querySelectorAll('.bar-fill').forEach(el => {
+      const w = el.getAttribute('data-w');
+      setTimeout(() => { el.style.width = w + '%'; }, 300);
+    });
+    // Progress bars
+    document.querySelectorAll('.progress-fill').forEach(el => {
+      const w = el.getAttribute('data-w');
+      setTimeout(() => { el.style.width = w + '%'; }, 500);
+    });
+  });
+
+  // Intersection observer for lazy animation
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.bar-fill, .progress-fill').forEach(el => {
+          const w = el.getAttribute('data-w');
+          if (w && el.style.width === '0px' || el.style.width === '') {
+            el.style.width = w + '%';
+          }
+        });
+      }
+    });
+  }, { threshold: 0.2 });
+
+  document.querySelectorAll('section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
